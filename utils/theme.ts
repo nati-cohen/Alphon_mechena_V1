@@ -17,13 +17,23 @@ export const applyTheme = (isDark: boolean, savePreference = true) => {
     const root = document.documentElement;
     const targetColor = isDark ? THEME_COLORS.dark : THEME_COLORS.light;
 
-    // 1. מחלקת dark
+    // 1. מחלקת dark וצבעי רקע ישירים על html/body
     if (isDark) {
       root.classList.add('dark');
       root.style.colorScheme = 'dark';
     } else {
       root.classList.remove('dark');
       root.style.colorScheme = 'light';
+    }
+    root.style.backgroundColor = targetColor;
+    if (document.body) {
+      document.body.style.backgroundColor = targetColor;
+    }
+
+    // 1b. עדכון תגית meta name="color-scheme"
+    const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+    if (colorSchemeMeta) {
+      colorSchemeMeta.setAttribute('content', isDark ? 'dark' : 'light');
     }
 
     // 2. עדכון כל תגיות theme-color הקיימות בדף

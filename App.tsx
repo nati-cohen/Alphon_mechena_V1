@@ -232,7 +232,7 @@ const App: React.FC = () => {
 
   return (
     <HashRouter future={{ v7_relativeSplatPath: true, v7_startTransition: true }}>
-      <div className="max-w-md mx-auto bg-[#FAF8F5] dark:bg-stone-950 h-[100dvh] shadow-2xl overflow-hidden relative transition-colors duration-200">
+      <div className="fixed inset-0 max-w-md mx-auto bg-[#FAF8F5] dark:bg-stone-950 shadow-2xl overflow-hidden transition-colors duration-200">
         {birthdayTodayStudents.length > 0 && (
           <BirthdayPopup students={birthdayTodayStudents} />
         )}

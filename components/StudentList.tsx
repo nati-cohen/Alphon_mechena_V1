@@ -442,7 +442,7 @@ const StudentList: React.FC<StudentListProps> = ({
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
-        className="flex-1 overflow-y-auto px-4 py-3 space-y-2.5 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] no-scrollbar overscroll-contain"
+        className="flex-1 overflow-y-auto px-3 sm:px-4 py-3 space-y-2.5 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] no-scrollbar overscroll-contain"
       >
         {/* מחוון משיכה לרענון (Pull to Refresh Indicator) */}
         <div 
@@ -486,7 +486,7 @@ const StudentList: React.FC<StudentListProps> = ({
                 className="student-card bg-white dark:bg-stone-900 rounded-2xl border border-stone-200/80 dark:border-stone-800/90 shadow-sm hover:shadow hover:border-stone-300 dark:hover:border-stone-700 flex items-center justify-between transition-all cursor-pointer group active:scale-[0.99]"
               >
                 {/* צד ימין: אווטאר/תמונה שניתנת להגדלה + פרטי התלמיד */}
-                <div className="flex items-center gap-3 min-w-0 flex-1">
+                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
                   {/* לחיצה ישירה על האווטאר פותחת Lightbox */}
                   <div 
                     onClick={(e) => handleAvatarClick(e, student)}
@@ -496,7 +496,7 @@ const StudentList: React.FC<StudentListProps> = ({
                     <Avatar 
                       name={student.full_name} 
                       imageUrl={student.image_url} 
-                      sizeClassName="w-12 h-12 text-sm"
+                      sizeClassName="w-11 h-11 sm:w-12 sm:h-12 text-sm"
                       className="shadow-sm ring-1 ring-stone-900/5 dark:ring-stone-100/10"
                     />
                     {isBirthday && (
@@ -510,41 +510,41 @@ const StudentList: React.FC<StudentListProps> = ({
                   </div>
 
                   {/* שם ומחזור */}
-                  <div className="min-w-0 text-right">
-                    <div className="flex items-center gap-2">
+                  <div className="min-w-0 flex-1 text-right">
+                    <div className="flex items-center gap-1.5 min-w-0">
                       <h3 className="font-heading font-bold text-stone-900 dark:text-stone-100 truncate text-[15px] leading-tight">
                         {student.full_name}
                       </h3>
                       {isBirthday && (
-                        <span className="birthday-tag text-amber-700 dark:text-amber-400 font-semibold px-1.5 py-0.5 bg-amber-50 dark:bg-amber-950/50 border border-amber-200/60 dark:border-amber-800/50 rounded text-[10px]">
+                        <span className="birthday-tag shrink-0 text-amber-700 dark:text-amber-400 font-semibold px-1.5 py-0.5 bg-amber-50 dark:bg-amber-950/50 border border-amber-200/60 dark:border-amber-800/50 rounded text-[10px] whitespace-nowrap">
                           מזל טוב
                         </span>
                       )}
                     </div>
                     
-                    <div className="flex items-center gap-2 text-xs text-stone-500 dark:text-stone-400 mt-1">
+                    <div className="flex items-center gap-1.5 text-[11px] sm:text-xs text-stone-500 dark:text-stone-400 mt-1 whitespace-nowrap overflow-hidden">
                       {student.class && (
-                        <span>{student.class}</span>
+                        <span className="shrink-0">{student.class}</span>
                       )}
                       {student.class && student.phone_number && (
-                        <span aria-hidden="true">·</span>
+                        <span aria-hidden="true" className="shrink-0">·</span>
                       )}
                       {student.phone_number && (
-                        <span dir="ltr" className="font-mono">{student.phone_number}</span>
+                        <span dir="ltr" className="font-mono tabular-nums whitespace-nowrap">{student.phone_number}</span>
                       )}
                     </div>
                   </div>
                 </div>
 
                 {/* צד שמאל: פעולות מהירות (מועדפים + חיוג מיידי + WhatsApp) */}
-                <div className="flex items-center gap-0.5 shrink-0 mr-2" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center gap-0.5 shrink-0 mr-1" onClick={(e) => e.stopPropagation()}>
                   {onToggleFavorite && (
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
                         onToggleFavorite(student.id);
                       }}
-                      className={`w-8 h-8 flex items-center justify-center rounded-xl transition-colors active:scale-90 ${
+                      className={`w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg transition-colors active:scale-90 ${
                         favoriteSet.has(student.id)
                           ? 'text-amber-500 dark:text-amber-400'
                           : 'text-stone-300 dark:text-stone-600 hover:text-amber-500 dark:hover:text-amber-400'
@@ -552,27 +552,27 @@ const StudentList: React.FC<StudentListProps> = ({
                       title={favoriteSet.has(student.id) ? 'הסר ממועדפים' : 'הוסף למועדפים'}
                       aria-label={favoriteSet.has(student.id) ? `הסר את ${student.full_name} ממועדפים` : `הוסף את ${student.full_name} למועדפים`}
                     >
-                      <StarIcon className="w-4 h-4" filled={favoriteSet.has(student.id)} />
+                      <StarIcon className="w-[15px] h-[15px] sm:w-4 sm:h-4" filled={favoriteSet.has(student.id)} />
                     </button>
                   )}
                   {student.phone_number && (
                     <>
                       <button 
                         onClick={(e) => handleCallClick(e, student.phone_number)}
-                        className="w-9 h-9 flex items-center justify-center rounded-xl text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors active:scale-90"
+                        className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg text-stone-500 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors active:scale-90"
                         title={`חייג אל ${student.full_name}`}
                         aria-label={`חייג אל ${student.full_name}`}
                       >
-                        <PhoneIcon className="w-4 h-4" />
+                        <PhoneIcon className="w-[15px] h-[15px] sm:w-4 sm:h-4" />
                       </button>
 
                       <button 
                         onClick={(e) => handleWhatsAppClick(e, student.phone_number)}
-                        className="w-9 h-9 flex items-center justify-center rounded-xl text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors active:scale-90"
+                        className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-lg text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors active:scale-90"
                         title={`שלח וואטסאפ ל${student.full_name}`}
                         aria-label={`שלח וואטסאפ ל${student.full_name}`}
                       >
-                        <WhatsappIcon className="w-4 h-4" />
+                        <WhatsappIcon className="w-[15px] h-[15px] sm:w-4 sm:h-4" />
                       </button>
                     </>
                   )}
