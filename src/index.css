@@ -1,0 +1,155 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* אחידות צבעי המערכת ברמת ה-HTML, ה-Body וה-#root (צביעת סרגל הסטטוס העליון והפס התחתון) */
+html {
+  background-color: #FAF8F5;
+  color-scheme: light;
+  min-height: 100%;
+  min-height: 100dvh;
+  overscroll-behavior-y: none;
+}
+
+html.dark {
+  background-color: #0c0a09; /* stone-950 */
+  color-scheme: dark;
+}
+
+body {
+  background-color: #FAF8F5;
+  min-height: 100%;
+  min-height: 100dvh;
+  margin: 0;
+  overscroll-behavior-y: none;
+}
+
+html.dark body {
+  background-color: #0c0a09;
+}
+
+#root {
+  background-color: #FAF8F5;
+  min-height: 100%;
+  min-height: 100dvh;
+}
+
+html.dark #root {
+  background-color: #0c0a09;
+}
+
+/* תמיכה במגרעת מכשיר (Notch) ובפס ניווט מחווה תחתון (Gesture Bar) */
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+:root {
+  --card-scale: 1; /* משתנה השליטה בגודל הכרטיס */
+  --base-card-padding: 0.75rem;
+  --base-card-gap: 0.75rem;
+}
+
+/* כרטיס תלמיד - הגודל מבוסס על משתנה ה-Scale */
+.student-card {
+  padding: calc(var(--base-card-padding) * var(--card-scale));
+  gap: calc(var(--base-card-gap) * var(--card-scale));
+  transition: padding 0.2s ease, gap 0.2s ease;
+}
+
+.student-card h3 {
+  font-size: calc(1rem * var(--card-scale));
+  transition: font-size 0.2s ease;
+}
+
+.student-card p {
+  font-size: calc(0.8125rem * var(--card-scale));
+  transition: font-size 0.2s ease;
+}
+
+.birthday-tag {
+  font-size: calc(0.625rem * var(--card-scale));
+  transition: font-size 0.2s ease;
+}
+
+/* עיצוב הסליידר */
+input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  background: transparent;
+}
+
+input[type='range']:focus {
+  outline: none;
+}
+
+input[type='range']::-webkit-slider-runnable-track {
+  width: 100%;
+  height: 6px;
+  cursor: pointer;
+  background: #d6d3d1;
+  border-radius: 9999px;
+}
+
+.dark input[type='range']::-webkit-slider-runnable-track {
+  background: #57534e;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+input[type='range']::-webkit-slider-thumb {
+  height: 18px;
+  width: 18px;
+  border-radius: 50%;
+  background: #d97706;
+  cursor: pointer;
+  -webkit-appearance: none;
+  margin-top: -6px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.dark input[type='range']::-webkit-slider-thumb {
+  background: #f59e0b;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+}
+
+input[type='range']::-moz-range-track {
+  width: 100%;
+  height: 6px;
+  cursor: pointer;
+  background: #d6d3d1;
+  border-radius: 9999px;
+}
+
+.dark input[type='range']::-moz-range-track {
+  background: #57534e;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+}
+
+input[type='range']::-moz-range-thumb {
+  height: 18px;
+  width: 18px;
+  border-radius: 50%;
+  background: #d97706;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.dark input[type='range']::-moz-range-thumb {
+  background: #f59e0b;
+  border: none;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+}

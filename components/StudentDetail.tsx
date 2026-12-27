@@ -1,35 +1,51 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Student } from '../types';
 import { 
   PhoneIcon, WhatsappIcon, CopyIcon, ArrowRightIcon, 
-  CakeIcon, CheckIcon, UserPlusIcon, ShareIcon 
+  CakeIcon, CheckIcon, UserPlusIcon, ShareIcon, StarIcon 
 } from './Icons';
 import Avatar from './Avatar';
 import ImageLightbox from './ImageLightbox';
-import { APP_CONFIG } from '../constants';
 
 interface StudentDetailProps {
   students: Student[];
+  favoriteIds?: string[];
+  onToggleFavorite?: (studentId: string) => void;
 }
 
-export const StudentDetail: React.FC<StudentDetailProps> = ({ students }) => {
+export const StudentDetail: React.FC<StudentDetailProps> = ({ 
+  students,
+  favoriteIds = [],
+  onToggleFavorite
+}) => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const [student, setStudent] = useState<Student | null>(null);
   const [copyFeedback, setCopyFeedback] = useState(false);
   const [shareFeedback, setShareFeedback] = useState(false);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
 
-  useEffect(() => {
-    const found = students.find((s) => s.id === id);
-    setStudent(found || null);
-  }, [id, students]);
+  const student = students.find((s) => s.id === id) || null;
+
+  const handleBack = () => {
+    const historyState = window.history.state as { idx?: number } | null;
+    if (historyState && typeof historyState.idx === 'number' && historyState.idx > 0) {
+      navigate(-1);
+    } else {
+      navigate('/');
+    }
+  };
 
   if (!student) {
     return (
-      <div className="h-screen flex items-center justify-center bg-[#FAF8F5] dark:bg-stone-950 text-stone-500">
-        טוען פרטי תלמיד...
+      <div className="h-full flex flex-col items-center justify-center gap-4 p-6 text-center bg-[#FAF8F5] dark:bg-stone-950 text-stone-500 dark:text-stone-400">
+        <p className="text-sm font-medium">לא נמצאו פרטי תלמיד</p>
+        <button
+          onClick={() => navigate('/')}
+          className="bg-stone-900 hover:bg-stone-800 text-white dark:bg-stone-100 dark:text-stone-900 font-semibold py-2 px-5 rounded-xl shadow-sm transition-all active:scale-95 text-xs"
+        >
+          חזרה לאלפון
+        </button>
       </div>
     );
   }
@@ -45,15 +61,34 @@ export const StudentDetail: React.FC<StudentDetailProps> = ({ students }) => {
     if (cleanNum.startsWith('0')) {
       cleanNum = '972' + cleanNum.substring(1);
     }
-    window.open(`https://wa.me/${cleanNum}`, '_blank');
+    window.open(`https://wa.me/${cleanNum}`, '_blank', 'noopener,noreferrer');
   };
 
   const handleCopy = () => {
     if (!student.phone_number) return;
-    navigator.clipboard.writeText(student.phone_number).then(() => {
+    const onSuccess = () => {
       setCopyFeedback(true);
       setTimeout(() => setCopyFeedback(false), 2000);
-    });
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(student.phone_number).then(onSuccess).catch(() => {
+        const textarea = document.createElement('textarea');
+        textarea.value = student.phone_number;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand('copy');
+        document.body.removeChild(textarea);
+        onSuccess();
+      });
+    } else {
+      const textarea = document.createElement('textarea');
+      textarea.value = student.phone_number;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      onSuccess();
+    }
   };
 
   const handleShare = async () => {
@@ -70,8 +105,8 @@ export const StudentDetail: React.FC<StudentDetailProps> = ({ students }) => {
           text: shareText,
         });
         return;
-      } catch (err: any) {
-        if (err.name === 'AbortError') return; // המשתמש ביטל את תפריט השיתוף
+      } catch (err: unknown) {
+        if (err instanceof Error && err.name === 'AbortError') return; // המשתמש ביטל את תפריט השיתוף
       }
     }
 
@@ -112,7 +147,7 @@ export const StudentDetail: React.FC<StudentDetailProps> = ({ students }) => {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF8F5] dark:bg-stone-950 text-stone-900 dark:text-stone-100 flex flex-col transition-colors duration-200">
+    <div className="h-full overflow-y-auto no-scrollbar bg-[#FAF8F5] dark:bg-stone-950 text-stone-900 dark:text-stone-100 flex flex-col transition-colors duration-200">
       {/* מודאל תמונה מוגדלת (Lightbox) */}
       <ImageLightbox
         student={isLightboxOpen ? student : null}
@@ -122,15 +157,29 @@ export const StudentDetail: React.FC<StudentDetailProps> = ({ students }) => {
       {/* סרגל ניווט עליון */}
       <header className="bg-[#FAF8F5]/90 dark:bg-stone-950/90 backdrop-blur-md px-4 pt-[calc(0.875rem+env(safe-area-inset-top,0px))] pb-3.5 border-b border-stone-200/80 dark:border-stone-800 flex items-center gap-3 sticky top-0 z-10">
         <button 
-          onClick={() => navigate(-1)}
+          onClick={handleBack}
           className="w-10 h-10 flex items-center justify-center rounded-xl hover:bg-stone-200/60 dark:hover:bg-stone-800 transition-colors text-stone-700 dark:text-stone-300 active:scale-95"
           aria-label="חזרה לרשימה"
         >
           <ArrowRightIcon className="w-5 h-5" />
         </button>
-        <h2 className="text-base font-bold text-stone-900 dark:text-stone-100 font-heading">
+        <h2 className="text-base font-bold text-stone-900 dark:text-stone-100 font-heading flex-1">
           פרטי איש קשר
         </h2>
+        {onToggleFavorite && (
+          <button
+            onClick={() => onToggleFavorite(student.id)}
+            className={`w-10 h-10 flex items-center justify-center rounded-xl transition-colors active:scale-95 ${
+              favoriteIds.includes(student.id)
+                ? 'text-amber-500 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40'
+                : 'text-stone-400 hover:text-amber-500 hover:bg-stone-200/60 dark:hover:bg-stone-800'
+            }`}
+            title={favoriteIds.includes(student.id) ? 'הסר ממועדפים' : 'הוסף למועדפים'}
+            aria-label={favoriteIds.includes(student.id) ? 'הסר ממועדפים' : 'הוסף למועדפים'}
+          >
+            <StarIcon className="w-5 h-5" filled={favoriteIds.includes(student.id)} />
+          </button>
+        )}
       </header>
 
       {/* גוף העמוד */}
@@ -244,7 +293,7 @@ export const StudentDetail: React.FC<StudentDetailProps> = ({ students }) => {
               <span className="text-[11px] font-bold text-stone-400 dark:text-stone-500 uppercase tracking-wider block mb-0.5">
                 מספר טלפון
               </span>
-              <p className="font-mono text-lg font-bold text-stone-900 dark:text-stone-100 dir-ltr text-right truncate">
+              <p dir="ltr" className="font-mono text-lg font-bold text-stone-900 dark:text-stone-100 text-right truncate">
                 {student.phone_number || 'לא מוגדר'}
               </p>
             </div>

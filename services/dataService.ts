@@ -3,19 +3,38 @@ import { Student } from '../types';
 import { GOOGLE_SHEET_CSV_URL, SHEET_HEADERS } from '../constants';
 
 const CACHE_STORAGE_KEY = 'cached_students_data_v2';
+const LAST_UPDATED_KEY = 'cached_students_last_updated_v2';
 
-const generateId = (phone: string, index: number): string => {
-  return phone ? phone.replace(/\D/g, '') : `student-${index}`;
+const generateUniqueId = (phone: string, index: number, usedIds: Set<string>): string => {
+  const baseId = phone ? phone.replace(/\D/g, '') : `student-${index}`;
+  if (!baseId) {
+    return `student-${index}`;
+  }
+  let candidate = baseId;
+  let suffix = 2;
+  while (usedIds.has(candidate)) {
+    candidate = `${baseId}-${suffix}`;
+    suffix += 1;
+  }
+  usedIds.add(candidate);
+  return candidate;
 };
 
-const getValue = (row: any, key: string, fallbackKey?: string): string => {
-  if (row[key]) return String(row[key]).trim();
+const getValue = (row: Record<string, unknown>, key: string, fallbackKey?: string): string => {
+  const direct = row[key];
+  if (direct !== undefined && direct !== null && String(direct).trim() !== '') {
+    return String(direct).trim();
+  }
   const lowerKey = key.toLowerCase();
   const foundKey = Object.keys(row).find(k => k.toLowerCase().trim() === lowerKey);
-  if (foundKey && row[foundKey]) return String(row[foundKey]).trim();
+  if (foundKey && row[foundKey] !== undefined && row[foundKey] !== null) {
+    return String(row[foundKey]).trim();
+  }
   if (fallbackKey) {
     const foundFallback = Object.keys(row).find(k => k.trim() === fallbackKey);
-    if (foundFallback && row[foundFallback]) return String(row[foundFallback]).trim();
+    if (foundFallback && row[foundFallback] !== undefined && row[foundFallback] !== null) {
+      return String(row[foundFallback]).trim();
+    }
   }
   return '';
 };
@@ -36,12 +55,24 @@ export const getCachedStudents = (): Student[] | null => {
   return null;
 };
 
-// שמירת נתונים במטמון
+// שמירת נתונים במטמון וזמן עדכון אחרון
 const saveStudentsToCache = (students: Student[]) => {
   try {
     localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(students));
+    localStorage.setItem(LAST_UPDATED_KEY, String(Date.now()));
   } catch (e) {
     console.warn("Could not save to local cache:", e);
+  }
+};
+
+export const getLastUpdated = (): number | null => {
+  try {
+    const raw = localStorage.getItem(LAST_UPDATED_KEY);
+    if (!raw) return null;
+    const parsed = parseInt(raw, 10);
+    return Number.isFinite(parsed) ? parsed : null;
+  } catch {
+    return null;
   }
 };
 
@@ -66,10 +97,11 @@ export const fetchStudents = async (
     const csvText = await response.text();
 
     return new Promise((resolve, reject) => {
-      Papa.parse<any>(csvText, {
+      Papa.parse<Record<string, unknown>>(csvText, {
         header: true,
         skipEmptyLines: true,
         complete: (results) => {
+          const usedIds = new Set<string>();
           const parsedStudents: Student[] = results.data.map((row, index) => {
             const fullName = getValue(row, SHEET_HEADERS.FULL_NAME, 'שם מלא') || 'תלמיד ללא שם';
             const phoneNumber = getValue(row, SHEET_HEADERS.PHONE, 'טלפון');
@@ -85,7 +117,7 @@ export const fetchStudents = async (
             const imageUrl = rawImage && !rawImage.includes('ui-avatars.com') ? rawImage : '';
 
             return {
-              id: generateId(phoneNumber, index),
+              id: generateUniqueId(phoneNumber, index, usedIds),
               full_name: fullName,
               phone_number: phoneNumber,
               image_url: imageUrl,

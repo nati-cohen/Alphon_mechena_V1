@@ -115,7 +115,7 @@ export const BirthdayPage: React.FC<BirthdayPageProps> = ({
               <CakeIcon className="w-12 h-12 text-amber-500" />
             </div>
             <p className="text-base font-medium text-stone-700 dark:text-stone-300">
-              אין ימי הולדת{selectedClass !== 'all' ? ` בכיתה ${selectedClass}` : ''} בחודש זה
+              אין ימי הולדת{selectedClass !== 'all' ? ` במחזור ${selectedClass}` : ''} בחודש זה
             </p>
           </div>
         ) : (

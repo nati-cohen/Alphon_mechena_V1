@@ -9,20 +9,34 @@ interface BirthdayPopupProps {
 }
 
 export const BirthdayPopup: React.FC<BirthdayPopupProps> = ({ students }) => {
+  const [shouldRender, setShouldRender] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const navigate = useNavigate();
   const isMulti = students.length > 1;
 
   useEffect(() => {
-    const timer = setTimeout(() => setIsVisible(true), 1200);
+    let hideUnmountTimer: ReturnType<typeof setTimeout> | undefined;
+    const showTimer = setTimeout(() => {
+      setShouldRender(true);
+      requestAnimationFrame(() => setIsVisible(true));
+    }, 1200);
     const autoHideTime = isMulti ? 10000 : 7000;
-    const closeTimer = setTimeout(() => setIsVisible(false), autoHideTime);
+    const closeTimer = setTimeout(() => {
+      setIsVisible(false);
+      hideUnmountTimer = setTimeout(() => setShouldRender(false), 500);
+    }, autoHideTime);
     
     return () => {
-      clearTimeout(timer);
+      clearTimeout(showTimer);
       clearTimeout(closeTimer);
+      if (hideUnmountTimer) clearTimeout(hideUnmountTimer);
     };
   }, [isMulti]);
+
+  const dismissPopup = () => {
+    setIsVisible(false);
+    setTimeout(() => setShouldRender(false), 500);
+  };
 
   const handleWhatsApp = (student: Student, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -31,22 +45,22 @@ export const BirthdayPopup: React.FC<BirthdayPopupProps> = ({ students }) => {
       cleanNum = '972' + cleanNum.substring(1);
     }
     const message = encodeURIComponent(`מזל טוב ליום הולדתך! שפע ברכה והצלחה 🎂`);
-    window.open(`https://wa.me/${cleanNum}?text=${message}`, '_blank');
+    window.open(`https://wa.me/${cleanNum}?text=${message}`, '_blank', 'noopener,noreferrer');
   };
 
   const handleStudentClick = (studentId: string) => {
-    setIsVisible(false);
+    dismissPopup();
     navigate(`/student/${studentId}`);
   };
 
-  if (!isVisible || students.length === 0) return null;
+  if (!shouldRender || students.length === 0) return null;
 
   return (
-    <div className={`fixed top-4 left-4 right-4 z-[90] max-w-md mx-auto transition-all duration-500 transform ${isVisible ? 'translate-y-0 opacity-100' : '-translate-y-8 opacity-0 pointer-events-none'}`}>
+    <div className={`fixed top-[calc(1rem+env(safe-area-inset-top,0px))] left-4 right-4 z-[90] max-w-md mx-auto transition-all duration-500 transform ${isVisible ? 'translate-y-0 opacity-100' : '-translate-y-8 opacity-0 pointer-events-none'}`}>
       <div className="bg-white/95 dark:bg-stone-900/95 backdrop-blur-md rounded-2xl shadow-xl border border-amber-200/80 dark:border-amber-800/60 p-4 relative">
         {/* כפתור סגירה */}
         <button 
-          onClick={() => setIsVisible(false)}
+          onClick={dismissPopup}
           className="absolute top-3 left-3 text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 p-1.5 rounded-lg transition-colors"
           aria-label="סגור הודעה"
         >

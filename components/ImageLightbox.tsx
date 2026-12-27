@@ -75,7 +75,7 @@ export const ImageLightbox: React.FC<ImageLightboxProps> = ({ student, onClose }
           <p className="text-sm font-medium text-amber-400 mb-1">{student.class}</p>
         )}
         {student.phone_number && (
-          <p className="text-xs text-stone-400 dir-ltr">{student.phone_number}</p>
+          <p dir="ltr" className="text-xs text-stone-400">{student.phone_number}</p>
         )}
 
         <button

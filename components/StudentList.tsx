@@ -1,7 +1,7 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo, useRef, useLayoutEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Student } from '../types';
-import { SearchIcon, XIcon, MenuIcon, PhoneIcon, WhatsappIcon, CakeIcon } from './Icons';
+import { SearchIcon, XIcon, MenuIcon, PhoneIcon, WhatsappIcon, CakeIcon, StarIcon } from './Icons';
 import { APP_CONFIG } from '../constants';
 import Sidebar from './Sidebar';
 import Avatar from './Avatar';
@@ -21,6 +21,10 @@ interface StudentListProps {
   onScaleChange: (level: number) => void;
   onRefresh?: () => Promise<void> | void;
   isRefreshing?: boolean;
+  lastUpdated?: number | null;
+  isOnline?: boolean;
+  favoriteIds?: string[];
+  onToggleFavorite?: (studentId: string) => void;
 }
 
 // נרמול בסיסי של טקסט עברי: הסרת ניקוד, גרשיים, מקפים והמרת אותיות סופיות
@@ -141,14 +145,45 @@ const StudentList: React.FC<StudentListProps> = ({
   cardScaleLevel,
   onScaleChange,
   onRefresh,
-  isRefreshing = false
+  isRefreshing = false,
+  lastUpdated = null,
+  isOnline = true,
+  favoriteIds = [],
+  onToggleFavorite
 }) => {
   const navigate = useNavigate();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [lightboxStudent, setLightboxStudent] = useState<Student | null>(null);
 
-  // מנגנון משיכה לרענון (Pull to Refresh)
+  // מנגנון משיכה לרענון (Pull to Refresh) ושמירת מיקום גלילה
   const mainRef = useRef<HTMLElement>(null);
+  const SCROLL_STORAGE_KEY = 'student_list_scroll_top';
+
+  useLayoutEffect(() => {
+    const el = mainRef.current;
+    if (!el) return;
+    try {
+      const saved = sessionStorage.getItem(SCROLL_STORAGE_KEY);
+      if (saved) {
+        const scrollTop = parseInt(saved, 10);
+        if (Number.isFinite(scrollTop) && scrollTop > 0) {
+          el.scrollTop = scrollTop;
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
+
+  const saveScrollPosition = () => {
+    try {
+      if (mainRef.current) {
+        sessionStorage.setItem(SCROLL_STORAGE_KEY, String(mainRef.current.scrollTop));
+      }
+    } catch {
+      // ignore storage errors
+    }
+  };
   const [pullY, setPullY] = useState(0);
   const [isInternalRefreshing, setIsInternalRefreshing] = useState(false);
   const touchStartY = useRef(0);
@@ -222,26 +257,36 @@ const StudentList: React.FC<StudentListProps> = ({
 
   const dateInfo = useMemo(() => getCurrentHebrewDateInfo(), []);
 
+  const favoriteSet = useMemo(() => new Set(favoriteIds), [favoriteIds]);
+
   const classes = useMemo(() => {
     const uniqueClasses = new Set(students.map(s => s.class).filter(Boolean));
-    return ['all', ...Array.from(uniqueClasses).sort()];
-  }, [students]);
+    const base = ['all'];
+    if (favoriteIds.length > 0 || selectedClass === 'favorites') {
+      base.push('favorites');
+    }
+    return [...base, ...Array.from(uniqueClasses).sort()];
+  }, [students, favoriteIds.length, selectedClass]);
 
   // מנגנון חיפוש גמיש (Fuzzy Search) מותאם עברית
   const filteredStudents = useMemo(() => {
     const query = (searchQuery || '').trim();
+    const matchesClassFilter = (student: Student) => {
+      if (selectedClass === 'all') return true;
+      if (selectedClass === 'favorites') return favoriteSet.has(student.id);
+      return student.class === selectedClass;
+    };
+
     if (!query) {
-      return selectedClass === 'all' 
-        ? students 
-        : students.filter(s => s.class === selectedClass);
+      return students.filter(matchesClassFilter);
     }
 
     const cleanQueryDigits = query.replace(/\D/g, '');
     const tokens = query.split(/\s+/).filter(Boolean);
 
     return students.filter((student) => {
-      // סינון לפי מחזור/כיתה
-      if (selectedClass !== 'all' && student.class !== selectedClass) {
+      // סינון לפי מחזור/כיתה/מועדפים
+      if (!matchesClassFilter(student)) {
         return false;
       }
 
@@ -268,7 +313,7 @@ const StudentList: React.FC<StudentListProps> = ({
         return matchesQueryToken(token, studentWords);
       });
     });
-  }, [students, searchQuery, selectedClass]);
+  }, [students, searchQuery, selectedClass, favoriteSet]);
 
   // פתיחת וואטסאפ ללא מעבר לעמוד
   const handleWhatsAppClick = (e: React.MouseEvent, phone: string) => {
@@ -277,7 +322,7 @@ const StudentList: React.FC<StudentListProps> = ({
     if (cleanNum.startsWith('0')) {
       cleanNum = '972' + cleanNum.substring(1);
     }
-    window.open(`https://wa.me/${cleanNum}`, '_blank');
+    window.open(`https://wa.me/${cleanNum}`, '_blank', 'noopener,noreferrer');
   };
 
   // חיוג טלפוני ללא מעבר לעמוד
@@ -299,6 +344,7 @@ const StudentList: React.FC<StudentListProps> = ({
         onClose={() => setIsSidebarOpen(false)} 
         cardScaleLevel={cardScaleLevel}
         onScaleChange={onScaleChange}
+        lastUpdated={lastUpdated}
       />
 
       {/* מודאל תמונה בגודל מלא (Lightbox) */}
@@ -336,7 +382,7 @@ const StudentList: React.FC<StudentListProps> = ({
         <div className="relative">
           <input 
             type="text" 
-            placeholder="חיפוש לפי שם , טלפון..." 
+            placeholder="חיפוש לפי שם, טלפון..." 
             value={searchQuery} 
             onChange={(e) => setSearchQuery(e.target.value)} 
             className="w-full bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 placeholder-stone-400 dark:placeholder-stone-500 rounded-xl py-2.5 pr-10 pl-9 text-sm outline-none border border-stone-200 dark:border-stone-800 focus:border-amber-600 focus:ring-1 focus:ring-amber-600/30 transition-all text-right shadow-sm" 
@@ -369,11 +415,25 @@ const StudentList: React.FC<StudentListProps> = ({
                     : 'bg-white dark:bg-stone-900 text-stone-600 dark:text-stone-400 border border-stone-200/90 dark:border-stone-800 hover:bg-stone-100/70 dark:hover:bg-stone-800'
                 }`}
               >
-                {cls === 'all' ? 'כל התלמידים' : cls}
+                {cls === 'all' ? 'כל התלמידים' : cls === 'favorites' ? '★ מועדפים' : cls}
               </button>
             );
           })}
         </div>
+
+        {/* חיווי מצב אופליין עדין */}
+        {!isOnline && (
+          <div className="text-[11px] font-medium text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border border-amber-200/70 dark:border-amber-800/60 rounded-xl px-3 py-1.5 text-center">
+            מצב אופליין · מוצגת הגרסה השמורה במכשיר
+          </div>
+        )}
+
+        {/* מונה תוצאות כשמסננים או מחפשים */}
+        {(searchQuery.trim() !== '' || selectedClass !== 'all') && (
+          <p className="text-[11px] text-stone-500 dark:text-stone-400 text-right px-0.5">
+            מציג {filteredStudents.length} מתוך {students.length}
+          </p>
+        )}
       </header>
 
       {/* רשימת תלמידים נגללת עם תמיכה במשיכה לרענון */}
@@ -419,7 +479,10 @@ const StudentList: React.FC<StudentListProps> = ({
             return (
               <div 
                 key={student.id} 
-                onClick={() => navigate(`/student/${student.id}`)} 
+                onClick={() => {
+                  saveScrollPosition();
+                  navigate(`/student/${student.id}`);
+                }} 
                 className="student-card bg-white dark:bg-stone-900 rounded-2xl border border-stone-200/80 dark:border-stone-800/90 shadow-sm hover:shadow hover:border-stone-300 dark:hover:border-stone-700 flex items-center justify-between transition-all cursor-pointer group active:scale-[0.99]"
               >
                 {/* צד ימין: אווטאר/תמונה שניתנת להגדלה + פרטי התלמיד */}
@@ -467,14 +530,31 @@ const StudentList: React.FC<StudentListProps> = ({
                         <span aria-hidden="true">·</span>
                       )}
                       {student.phone_number && (
-                        <span className="dir-ltr font-mono">{student.phone_number}</span>
+                        <span dir="ltr" className="font-mono">{student.phone_number}</span>
                       )}
                     </div>
                   </div>
                 </div>
 
-                {/* צד שמאל: פעולות מהירות (חיוג מיידי + WhatsApp) */}
-                <div className="flex items-center gap-1 shrink-0 mr-2" onClick={(e) => e.stopPropagation()}>
+                {/* צד שמאל: פעולות מהירות (מועדפים + חיוג מיידי + WhatsApp) */}
+                <div className="flex items-center gap-0.5 shrink-0 mr-2" onClick={(e) => e.stopPropagation()}>
+                  {onToggleFavorite && (
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onToggleFavorite(student.id);
+                      }}
+                      className={`w-8 h-8 flex items-center justify-center rounded-xl transition-colors active:scale-90 ${
+                        favoriteSet.has(student.id)
+                          ? 'text-amber-500 dark:text-amber-400'
+                          : 'text-stone-300 dark:text-stone-600 hover:text-amber-500 dark:hover:text-amber-400'
+                      }`}
+                      title={favoriteSet.has(student.id) ? 'הסר ממועדפים' : 'הוסף למועדפים'}
+                      aria-label={favoriteSet.has(student.id) ? `הסר את ${student.full_name} ממועדפים` : `הוסף את ${student.full_name} למועדפים`}
+                    >
+                      <StarIcon className="w-4 h-4" filled={favoriteSet.has(student.id)} />
+                    </button>
+                  )}
                   {student.phone_number && (
                     <>
                       <button 

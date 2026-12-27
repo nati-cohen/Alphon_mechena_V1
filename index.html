@@ -2,12 +2,10 @@
 <html lang="he" dir="rtl">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#FAF8F5" id="theme-color-meta" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FAF8F5" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0c0a09" />
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" id="apple-status-bar-meta">
     
     <!-- אתחול מיידי של צבעי המערכת (Status Bar ו-Navigation Bar) למניעת הבהוב לבן -->
     <script>
@@ -17,183 +15,31 @@
           var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
           var isDark = saved === 'dark' || (!saved && prefersDark);
           var root = document.documentElement;
+          var meta = document.getElementById('theme-color-meta');
+          var appleMeta = document.getElementById('apple-status-bar-meta');
           if (isDark) {
             root.classList.add('dark');
             root.style.colorScheme = 'dark';
-            var meta = document.getElementById('theme-color-meta');
             if (meta) meta.setAttribute('content', '#0c0a09');
+            if (appleMeta) appleMeta.setAttribute('content', 'black-translucent');
           } else {
             root.classList.remove('dark');
             root.style.colorScheme = 'light';
-            var meta = document.getElementById('theme-color-meta');
             if (meta) meta.setAttribute('content', '#FAF8F5');
+            if (appleMeta) appleMeta.setAttribute('content', 'default');
           }
         } catch (e) {}
       })();
     </script>
     
-    <link rel="icon" type="image/jpeg" href="https://i.postimg.cc/6QtbGKVS/lwgw-mkynh.jpg">
-    <link rel="apple-touch-icon" href="https://i.postimg.cc/6QtbGKVS/lwgw-mkynh.jpg">
+    <link rel="icon" type="image/jpeg" href="/logo.jpg">
+    <link rel="apple-touch-icon" href="/logo.jpg">
     <meta name="apple-mobile-web-app-title" content="אלפון מכינת בית אל">
     <title>אלפון מכינת בית אל</title>
     
-    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
-    <script>
-      tailwind.config = {
-        darkMode: 'class',
-        theme: {
-          extend: {
-            fontFamily: {
-              sans: ['Heebo', 'system-ui', 'sans-serif'],
-              heading: ['Rubik', 'sans-serif'],
-            },
-            colors: {
-              brand: {
-                DEFAULT: '#1c1917',
-                warm: '#FAF8F5',
-              }
-            },
-            animation: {
-              fadeIn: 'fadeIn 0.25s ease-out',
-              slideUp: 'slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1)',
-            },
-            keyframes: {
-              fadeIn: {
-                '0%': { opacity: '0' },
-                '100%': { opacity: '1' },
-              },
-              slideUp: {
-                '0%': { transform: 'translateY(16px)', opacity: '0' },
-                '100%': { transform: 'translateY(0)', opacity: '1' },
-              }
-            }
-          }
-        }
-      }
-    </script>
-    <style>
-      /* אחידות צבעי המערכת ברמת ה-HTML וה-Body (צביעת סרגל הסטטוס העליון והפס התחתון) */
-      html {
-        background-color: #FAF8F5;
-        color-scheme: light;
-        height: 100%;
-      }
-      html.dark {
-        background-color: #0c0a09; /* stone-950 */
-        color-scheme: dark;
-      }
-      body {
-        background-color: #FAF8F5;
-        min-height: 100%;
-        min-height: 100dvh;
-      }
-      html.dark body {
-        background-color: #0c0a09;
-      }
-      
-      /* תמיכה במגרעת מכשיר (Notch) ובפס ניווט מחווה תחתון (Gesture Bar) */
-      .pt-safe {
-        padding-top: env(safe-area-inset-top, 0px);
-      }
-      .pb-safe {
-        padding-bottom: env(safe-area-inset-bottom, 0px);
-      }
-
-      .no-scrollbar::-webkit-scrollbar { display: none; }
-      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-      
-      :root {
-        --card-scale: 1; /* משתנה השליטה בגודל הכרטיס */
-        --base-card-padding: 0.75rem;
-        --base-card-gap: 0.75rem;
-      }
-
-      /* כרטיס תלמיד - הגודל מבוסס על משתנה ה-Scale */
-      .student-card {
-        padding: calc(var(--base-card-padding) * var(--card-scale));
-        gap: calc(var(--base-card-gap) * var(--card-scale));
-        transition: padding 0.2s ease, gap 0.2s ease;
-      }
-
-      .student-card h3 {
-        font-size: calc(1rem * var(--card-scale));
-        transition: font-size 0.2s ease;
-      }
-
-      .student-card p {
-        font-size: calc(0.8125rem * var(--card-scale));
-        transition: font-size 0.2s ease;
-      }
-
-      .birthday-tag {
-        font-size: calc(0.625rem * var(--card-scale));
-        transition: font-size 0.2s ease;
-      }
-
-      /* עיצוב הסליידר */
-      input[type=range] {
-        -webkit-appearance: none;
-        appearance: none;
-        width: 100%;
-        background: transparent;
-      }
-      input[type=range]:focus {
-        outline: none;
-      }
-      input[type=range]::-webkit-slider-runnable-track {
-        width: 100%;
-        height: 6px;
-        cursor: pointer;
-        background: #d6d3d1;
-        border-radius: 9999px;
-      }
-      .dark input[type=range]::-webkit-slider-runnable-track {
-        background: #57534e;
-        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
-      }
-      input[type=range]::-webkit-slider-thumb {
-        height: 18px;
-        width: 18px;
-        border-radius: 50%;
-        background: #d97706;
-        cursor: pointer;
-        -webkit-appearance: none;
-        margin-top: -6px;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.3);
-      }
-      .dark input[type=range]::-webkit-slider-thumb {
-        background: #f59e0b;
-        box-shadow: 0 2px 5px rgba(0,0,0,0.5);
-      }
-      input[type=range]::-moz-range-track {
-        width: 100%;
-        height: 6px;
-        cursor: pointer;
-        background: #d6d3d1;
-        border-radius: 9999px;
-      }
-      .dark input[type=range]::-moz-range-track {
-        background: #57534e;
-        box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
-      }
-      input[type=range]::-moz-range-thumb {
-        height: 18px;
-        width: 18px;
-        border-radius: 50%;
-        background: #d97706;
-        border: none;
-        cursor: pointer;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.3);
-      }
-      .dark input[type=range]::-moz-range-thumb {
-        background: #f59e0b;
-        border: none;
-        box-shadow: 0 2px 5px rgba(0,0,0,0.5);
-      }
-    </style>
   </head>
   <body class="bg-[#FAF8F5] text-stone-900 font-sans antialiased selection:bg-amber-100 selection:text-amber-900 touch-manipulation dark:bg-stone-950 dark:text-stone-100 transition-colors duration-200">
     <div id="root"></div>

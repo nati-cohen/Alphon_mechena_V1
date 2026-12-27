@@ -79,7 +79,7 @@ https://payboxapp.page.link/ZQ636TG4CYMFGPd48
       </header>
 
       {/* תוכן נגלל */}
-      <main className="flex-1 overflow-y-auto p-4 space-y-3.5 pb-24 no-scrollbar max-w-md mx-auto w-full">
+      <main className="flex-1 overflow-y-auto p-4 space-y-3.5 pb-[calc(6rem+env(safe-area-inset-bottom,0px))] no-scrollbar max-w-md mx-auto w-full">
         {/* כרטיס פתיחה חם ויוקרתי */}
         <div className="bg-stone-900 dark:bg-stone-900/90 text-stone-100 rounded-3xl p-5 border border-stone-800 shadow-md text-right relative overflow-hidden">
           <span className="inline-block text-[11px] font-semibold tracking-wider text-amber-400 uppercase mb-1.5">

@@ -4,7 +4,9 @@
 
 export const APP_CONFIG = {
   NAME: "אלפון מכינת בית אל",
-  SUBTITLE: "ספר תלמידים דיגיטלי"
+  SUBTITLE: "ספר תלמידים דיגיטלי",
+  CONTACT_PHONE: "0526820012",
+  CONTACT_WHATSAPP: "972526820012"
 };
 
 // כתובת לייצוא CSV מגיליון ה-Google Sheet

@@ -16,7 +16,7 @@ export default defineConfig({
       devOptions: {
         enabled: false
       },
-      includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'masked-icon.svg'],
+      includeAssets: ['logo.jpg', 'schedule.jpg'],
       manifest: {
         name: 'אלפון מכינת בית אל',
         short_name: 'אלפון מקד"צ',
@@ -28,12 +28,12 @@ export default defineConfig({
         start_url: './',
         icons: [
           {
-            src: 'https://i.postimg.cc/6QtbGKVS/lwgw-mkynh.jpg',
+            src: '/logo.jpg',
             sizes: '192x192',
             type: 'image/jpeg'
           },
           {
-            src: 'https://i.postimg.cc/6QtbGKVS/lwgw-mkynh.jpg',
+            src: '/logo.jpg',
             sizes: '512x512',
             type: 'image/jpeg'
           }

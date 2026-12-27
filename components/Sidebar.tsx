@@ -6,15 +6,31 @@ import {
 } from './Icons';
 import { APP_CONFIG } from '../constants';
 import { applyTheme } from '../utils/theme';
+import { getCurrentHebrewDateInfo } from '../utils/hebrewDate';
 
 interface SidebarProps {
   isOpen: boolean;
   onClose: () => void;
   cardScaleLevel: number;
   onScaleChange: (level: number) => void;
+  lastUpdated?: number | null;
 }
 
-const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, cardScaleLevel, onScaleChange }) => {
+const formatLastUpdated = (timestamp: number | null | undefined): string => {
+  if (!timestamp) return '';
+  const date = new Date(timestamp);
+  const now = new Date();
+  const isToday =
+    date.getFullYear() === now.getFullYear() &&
+    date.getMonth() === now.getMonth() &&
+    date.getDate() === now.getDate();
+  const timeStr = date.toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit' });
+  if (isToday) return `היום ב-${timeStr}`;
+  const dateStr = date.toLocaleDateString('he-IL', { day: '2-digit', month: '2-digit' });
+  return `${dateStr} ב-${timeStr}`;
+};
+
+const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, cardScaleLevel, onScaleChange, lastUpdated }) => {
   const navigate = useNavigate();
   const [showSchedule, setShowSchedule] = useState(false);
   const [isDark, setIsDark] = useState(false);
@@ -51,7 +67,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, cardScaleLevel, onSc
       }
     },
     {
-      label: 'טופס תיקונים ',
+      label: 'טופס תיקונים',
       url: 'https://www.ybe.org.il/%D7%9E%D7%9B%D7%99%D7%A0%D7%AA-%D7%91%D7%99%D7%AA-%D7%90%D7%9C',
       icon: <WrenchIcon className="w-4 h-4 text-stone-600 dark:text-stone-300" />,
       isExternal: true
@@ -79,10 +95,15 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, cardScaleLevel, onSc
       }
     },
     {
-      label: 'צור קשר  ',
-      url: 'https://did.li/Contact-us1',
+      label: 'צור קשר',
+      url: '#',
       icon: <MailIcon className="w-4 h-4 text-stone-600 dark:text-stone-300" />,
-      isExternal: true
+      isExternal: false,
+      onClick: (e: React.MouseEvent) => {
+        e.preventDefault();
+        onClose();
+        navigate('/contact');
+      }
     }
   ];
 
@@ -103,7 +124,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, cardScaleLevel, onSc
           </button>
           <div className="w-full max-w-2xl max-h-[85vh] overflow-auto flex items-center justify-center p-2">
             <img 
-              src="https://i.postimg.cc/SsXX03fC/m'rkt-s'wt-tspz.jpg" 
+              src="/schedule.jpg" 
               alt="לוח זמנים שבועי" 
               className="rounded-2xl shadow-2xl max-w-full max-h-[85vh] object-contain border border-stone-800" 
             />
@@ -215,8 +236,13 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, cardScaleLevel, onSc
             </div>
           </div>
           
+          {lastUpdated && (
+            <p className="text-center text-[10px] text-stone-400 dark:text-stone-500">
+              עודכן לאחרונה: {formatLastUpdated(lastUpdated)}
+            </p>
+          )}
           <p className="text-center text-[10px] text-stone-400 dark:text-stone-500 font-mono">
-            מכינת בית אל · תשפ״ו
+            מכינת בית אל · {getCurrentHebrewDateInfo().yearGematria || 'תשפ״ו'}
           </p>
         </div>
       </div>

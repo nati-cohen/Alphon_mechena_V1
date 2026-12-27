@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from '../App';
+import './index.css';
 
 interface ErrorBoundaryProps {
   children: React.ReactNode;
@@ -28,7 +29,7 @@ class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundarySta
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center bg-[#FAF8F5] dark:bg-stone-950 text-stone-800 dark:text-stone-200" dir="rtl">
+        <div className="min-h-[100dvh] flex flex-col items-center justify-center p-6 text-center bg-[#FAF8F5] dark:bg-stone-950 text-stone-800 dark:text-stone-200" dir="rtl">
           <div className="w-14 h-14 bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-400 rounded-2xl flex items-center justify-center mb-4 text-2xl border border-amber-200 dark:border-amber-800">
             ⚠️
           </div>

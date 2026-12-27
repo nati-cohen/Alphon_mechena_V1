@@ -1,10 +1,23 @@
 import React, { useEffect, useState } from 'react';
 import { XIcon } from './Icons';
 
+interface BeforeInstallPromptEvent extends Event {
+  prompt: () => Promise<void>;
+  userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
+}
+
+interface NavigatorWithStandalone extends Navigator {
+  standalone?: boolean;
+}
+
+interface WindowWithMSStream extends Window {
+  MSStream?: unknown;
+}
+
 const isStandalone = () => {
   return (
     window.matchMedia('(display-mode: standalone)').matches ||
-    (navigator as any).standalone ||
+    Boolean((navigator as NavigatorWithStandalone).standalone) ||
     document.referrer.includes('android-app://')
   );
 };
@@ -13,7 +26,7 @@ const DISMISSED_KEY = 'pwa_prompt_dismissed_v2';
 
 export const InstallPwa: React.FC = () => {
   const [supportsPWA, setSupportsPWA] = useState(false);
-  const [promptInstall, setPromptInstall] = useState<any>(null);
+  const [promptInstall, setPromptInstall] = useState<BeforeInstallPromptEvent | null>(null);
   const [isIOS, setIsIOS] = useState(false);
   const [showBanner, setShowBanner] = useState(false);
   const [showIosTip, setShowIosTip] = useState(false);
@@ -30,7 +43,7 @@ export const InstallPwa: React.FC = () => {
     }
 
     // זיהוי iOS
-    const isIosDevice = /iPad|iPhone|iPod/.test(navigator.userAgent) && !(window as any).MSStream;
+    const isIosDevice = /iPad|iPhone|iPod/.test(navigator.userAgent) && !(window as WindowWithMSStream).MSStream;
     if (isIosDevice) {
       setIsIOS(true);
     }
@@ -40,10 +53,10 @@ export const InstallPwa: React.FC = () => {
       setShowBanner(true);
     }, 3000);
 
-    const handler = (e: any) => {
+    const handler = (e: Event) => {
       e.preventDefault();
       setSupportsPWA(true);
-      setPromptInstall(e);
+      setPromptInstall(e as BeforeInstallPromptEvent);
       setShowBanner(true);
       clearTimeout(timer);
     };
@@ -69,7 +82,7 @@ export const InstallPwa: React.FC = () => {
     e.preventDefault();
     if (supportsPWA && promptInstall) {
       promptInstall.prompt();
-      promptInstall.userChoice.then((choiceResult: any) => {
+      promptInstall.userChoice.then((choiceResult) => {
         if (choiceResult.outcome === 'accepted') {
           handleClose();
         }
@@ -82,10 +95,10 @@ export const InstallPwa: React.FC = () => {
   if (!showBanner) return null;
 
   return (
-    <div className="fixed bottom-3 left-3 right-3 sm:left-auto sm:right-3 sm:max-w-sm z-40 bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border border-stone-200/90 dark:border-stone-800 shadow-xl rounded-2xl p-3 flex flex-col gap-2 transition-all animate-slideUp">
+    <div className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] left-3 right-3 sm:left-auto sm:right-3 sm:max-w-sm z-40 bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border border-stone-200/90 dark:border-stone-800 shadow-xl rounded-2xl p-3 flex flex-col gap-2 transition-all animate-slideUp">
       <div className="flex items-center gap-3">
         <img 
-          src="https://i.postimg.cc/6QtbGKVS/lwgw-mkynh.jpg" 
+          src="/logo.jpg" 
           alt="לוגו המכינה" 
           className="w-10 h-10 rounded-xl object-cover border border-stone-200 dark:border-stone-800 shrink-0 shadow-sm"
         />
